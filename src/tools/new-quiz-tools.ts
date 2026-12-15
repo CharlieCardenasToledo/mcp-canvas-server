@@ -263,8 +263,8 @@ export const newQuizTools: ToolDefinition[] = [
                     title: z.string().optional(),
                     item_body: z.string(),
                     interaction_type_slug: z.string(),
-                    interaction_data: z.record(z.any()).optional(),
-                    scoring_data: z.record(z.any()).optional()
+                    interaction_data: z.record(z.string(), z.any()).optional(),
+                    scoring_data: z.record(z.string(), z.any()).optional()
                 })
                 .parse(args);
             const courseId = await resolveCourseId(client, input.course_id);
@@ -319,8 +319,8 @@ export const newQuizTools: ToolDefinition[] = [
                     position: z.number().optional(),
                     title: z.string().optional(),
                     item_body: z.string().optional(),
-                    interaction_data: z.record(z.any()).optional(),
-                    scoring_data: z.record(z.any()).optional()
+                    interaction_data: z.record(z.string(), z.any()).optional(),
+                    scoring_data: z.record(z.string(), z.any()).optional()
                 })
                 .parse(args);
             const courseId = await resolveCourseId(client, input.course_id);
