@@ -114,6 +114,66 @@ export const quizTools: ToolDefinition[] = [
         }
     },
     {
+        name: "canvas_create_quiz_extension",
+        tool: {
+            name: "canvas_create_quiz_extension",
+            description:
+                "Give one student extra conditions on a classic quiz (Canvas Quiz Extensions API). Use manually_unlocked to let the student take a quiz that is locked for everyone else. This does not set per-student due or lock dates, so the access stays open until it is removed.",
+            inputSchema: {
+                type: "object",
+                properties: {
+                    course_id: {
+                        anyOf: [{ type: "number" }, { type: "string" }],
+                        description: "The ID or name of the course"
+                    },
+                    quiz_id: { type: "number", description: "The quiz ID" },
+                    user_id: { type: "number", description: "The student's user ID" },
+                    manually_unlocked: {
+                        type: "boolean",
+                        description: "Let the student take the quiz even if it is locked for everyone else"
+                    },
+                    extra_attempts: { type: "number", description: "Extra attempts (max 1000)" },
+                    extra_time: { type: "number", description: "Extra minutes for a timed quiz (max 10080)" },
+                    extend_from_now: {
+                        type: "number",
+                        description:
+                            "Minutes from now to extend the deadline (max 1440). Exclusive with extend_from_end_at"
+                    },
+                    extend_from_end_at: {
+                        type: "number",
+                        description: "Minutes added to the current end time (max 1440). Exclusive with extend_from_now"
+                    }
+                },
+                required: ["course_id", "quiz_id", "user_id"]
+            }
+        },
+        handler: async (client: CanvasClient, args: any) => {
+            const input = z
+                .object({
+                    course_id: z.union([z.number(), z.string()]),
+                    quiz_id: z.number(),
+                    user_id: z.number(),
+                    manually_unlocked: z.boolean().optional(),
+                    extra_attempts: z.number().int().min(0).max(1000).optional(),
+                    extra_time: z.number().int().min(0).max(10080).optional(),
+                    extend_from_now: z.number().int().min(0).max(1440).optional(),
+                    extend_from_end_at: z.number().int().min(0).max(1440).optional()
+                })
+                .refine((value) => value.extend_from_now === undefined || value.extend_from_end_at === undefined, {
+                    message: "extend_from_now and extend_from_end_at are mutually exclusive"
+                })
+                .parse(args);
+
+            const courseId = await resolveCourseId(client, input.course_id);
+            const { course_id: _courseId, quiz_id: quizId, ...extension } = input;
+            const result = await client.createQuizExtension(courseId, quizId, extension);
+
+            return {
+                content: [{ type: "text", text: JSON.stringify(result, null, 2) }]
+            };
+        }
+    },
+    {
         name: "canvas_create_quiz",
         tool: {
             name: "canvas_create_quiz",

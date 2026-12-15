@@ -485,6 +485,24 @@ export class CanvasClient {
         return response.data;
     }
 
+    async createQuizExtension(
+        courseId: number,
+        quizId: number,
+        extension: {
+            user_id: number;
+            extra_attempts?: number;
+            extra_time?: number;
+            manually_unlocked?: boolean;
+            extend_from_now?: number;
+            extend_from_end_at?: number;
+        }
+    ): Promise<unknown> {
+        const response = await this.client.post<unknown>(`courses/${courseId}/quizzes/${quizId}/extensions`, {
+            quiz_extensions: [extension]
+        });
+        return response.data;
+    }
+
     async getSubmissions(courseId: number, assignmentId: number): Promise<Submission[]> {
         return this.getAllPages<Submission>(`courses/${courseId}/assignments/${assignmentId}/submissions`, {
             include: ["user"],
